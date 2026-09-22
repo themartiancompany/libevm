@@ -36,7 +36,8 @@ _lib="$(
     "${_bin}/../lib")"
 _crash_bash="${_lib}/libcrash-bash/crash-bash"
 _sourced \
-  "${_crash_bash}" 2>/dev/null || \
+  "${_crash_bash}" \
+  2>"/dev/null" || \
   source \
     "${_crash_bash}"
 
@@ -331,8 +332,20 @@ _contract_version_auto_detect() {
     _contract_short_name="${3}" \
     _network="${4}" \
     _config \
+    _config_file_name \
+    _configuration_format \
     _version
-  _config="${_deployments}/${_contract}/${_network}/config.sh"
+  _configuration_format="bash"
+  if (( 4 < "${#}" )); then
+    _configuration_format="${5}"
+  fi
+  if [[ "${_configuration_format}" == "bash" ]]; then
+    _config_ext="sh"
+  elif [[ "${_configuration_format}" == "json" ]]; then
+    _config_ext="${_configuration_format}"
+  fi
+  _config_file_name="config.${_configuration_format}"
+  _config="${_deployments}/${_contract}/${_network}/${_config_file_name}"
   _version="$(
     evm-contract-deployment-versions \
       -H \

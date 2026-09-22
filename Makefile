@@ -33,6 +33,7 @@ BIN_DIR=$(DESTDIR)$(PREFIX)/bin
 LIB_DIR=$(DESTDIR)$(PREFIX)/lib/$(_PROJECT)
 NODE_DIR=$(DESTDIR)$(PREFIX)/lib/node_modules/$(_PROJECT)
 MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
+DATA_DIR?=$(DESTDIR)$(PREFIX)/share/$(_PROJECT)
 
 _MAKE_LINK=\
   ln \
@@ -58,16 +59,18 @@ all: build-npm submodules
 
 submodules:
 
-	git \
-	  submodule \
-	    update \
-	    --init \
-	      "man"
-	git \
-	  submodule \
-	    update \
-	    --init \
-	      "$(_PROJECT)/nodejs"
+
+	for _path in \
+	      "$(_PROJECT)/nodejs" \
+	      "data" \
+	      "docs" \
+	      "man"; do \
+	  git \
+	    submodule \
+	      update \
+	      --init \
+	        "$${_path}"; \
+	done
 
 check: shellcheck
 
@@ -153,6 +156,17 @@ install-doc:
 	  $(DOC_FILES) \
 	  -t \
 	  $(DOC_DIR)
+
+install-data:
+
+	make \
+	  submodules
+	$(_INSTALL_FILE) \
+	  "data/$(_PROJECT).svg" \
+	  "$(DATA_DIR)/icons/hicolor/scalable/apps/$(_PROJECT).svg"
+	$(_INSTALL_FILE) \
+	  "data/$(_PROJECT).png" \
+	  "$(DATA_DIR)/icons/hicolor/512x512/apps/$(_PROJECT).png"
 
 install-man:
 

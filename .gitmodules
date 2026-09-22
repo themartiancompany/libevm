@@ -4,3 +4,9 @@
 [submodule "man"]
 	path = man
 	url = https://github.com/themartiancompany/libevm-man
+[submodule "docs"]
+	path = docs
+	url = https://github.com/themartiancompany/libevm-docs
+[submodule "data"]
+	path = data
+	url = https://github.com/themartiancompany/libevm-data
