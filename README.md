@@ -19,7 +19,18 @@
 [comment]: <> (License along with this program.)
 [comment]: <> (If not, see <https://www.gnu.org/licenses/>.)
 
-# Ethereum Virtual Machine (EVM) Library
+# Ethereum Virtual Machine (EVM) Library (`libevm`)
+
+<div
+   align="center">
+  <a
+     href="https://github.com/themartiancompany/libevm">
+    <img
+       src="https://raw.githubusercontent.com/themartiancompany/libevm-data/dc70ed554eac6b9d5f0f7cff91b323c137dc1d72/libevm.png"
+       width="500"
+    />
+  </a>
+</div>
 
 A Bash and JavaScript library providing useful functions
 to write native applications interacting with EVM-compatible
