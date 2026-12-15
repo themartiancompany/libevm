@@ -713,12 +713,65 @@ _wallet_getopts_params_get() {
 _wallet_getopts_case() {
   case \
     "${arg}" in
-    N) override_wallet_name="${OPTARG}" ;;
-    w) override_wallet_path="${OPTARG}" ;;
-    p) override_wallet_password="${OPTARG}" ;;
-    s) override_wallet_seed="${OPTARG}" ;;
-    k) override_api_key="${OPTARG}" ;;
+    -)
+      case \
+        "${OPTARG}" in
+        wallet-name)
+          override_wallet_name="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        wallet-name=*)
+          override_wallet_name="${OPTARG#wallet-name=}" ;;
+        wallet-path)
+          override_wallet_path="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        wallet-path=*)
+          override_wallet_path="${OPTARG#wallet-path=}" ;;
+        wallet-password)
+          override_wallet_password="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        wallet-password=*)
+          override_wallet_password="${OPTARG#wallet-password=}" ;;
+        wallet-seed)
+          override_wallet_seed="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        wallet-seed=*)
+          override_wallet_seed="${OPTARG#wallet-seed=}" ;;
+        api-key)
+          override_api_key="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        api-key=*)
+          override_api_key="${OPTARG#api-key=}" ;;
+      esac ;;
+    N)
+      override_wallet_name="${OPTARG}" ;;
+    w)
+      override_wallet_path="${OPTARG}" ;;
+    p)
+      override_wallet_password="${OPTARG}" ;;
+    s)
+      override_wallet_seed="${OPTARG}" ;;
+    k)
+      override_api_key="${OPTARG}" ;;
   esac
+}
+
+_wallet_words_params_get() {
+  local \
+    _words=()
+  _words=(
+    "wallet-name"
+    "wallet-path"
+    "wallet-password"
+    "wallet-seed"
+    "api-key"
+  )
+  echo \
+    "${_words[@]}"
 }
 
 _libevm_app_getopts_params_get() {
@@ -729,9 +782,46 @@ _libevm_app_getopts_params_get() {
 _libevm_app_getopts_case() {
   case \
     "${arg}" in
-    u) override_user_level="y" ;;
-    d) override_deployments_dir="${OPTARG}" ;;
+    -)
+      case \
+        "${OPTARG}" in
+        user-level)
+          override_user_level="y";;
+        user-level=*)
+          override_user_level="${OPTARG#user-level=}"
+          if [[ "${override_user_level}" != "y" && \
+                "${override_user_level}" != "n" ]]; then
+            _msg=(
+              "Option 'user level' can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
+        deployments-dir)
+          override_deploments_dir="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        deployments-dir=*)
+          override_deploymens_dir="${OPTARG#deployments-dir=}" ;;
+      esac ;;
+    u)
+      override_user_level="y" ;;
+    d)
+      override_deployments_dir="${OPTARG}" ;;
   esac
+}
+
+_libevm_app_words_params_get() {
+  local \
+    _words=()
+  _words=(
+    "user-level"
+    "deployments-dir"
+  )
+  echo \
+    "${_words[@]}"
 }
 
 _hex_check() {

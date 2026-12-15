@@ -1,36 +1,130 @@
 #!/usr/bin/env bash
 
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0
 
-#    ----------------------------------------------------------------------
-#    Copyright © 2024, 2025  Pellegrino Prevete
+#    -----------------------------------------------------
+#    Copyright © 2024, 2025, 2026  Pellegrino Prevete
 #
 #    All rights reserved
-#    ----------------------------------------------------------------------
+#    -----------------------------------------------------
 #
-#    This program is free software: you can redistribute it and/or modify
-#    it under the terms of the GNU Affero General Public License as published by
-#    the Free Software Foundation, either version 3 of the License, or
-#    (at your option) any later version.
+#    This program is free software: you can redistribute
+#    it and/or modify it under the terms of the
+#    GNU Affero General Public License as published by
+#    the Free Software Foundation, either version 3 of
+#    the License, or (at your option) any later version.
 #
-#    This program is distributed in the hope that it will be useful,
-#    but WITHOUT ANY WARRANTY; without even the implied warranty of
-#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU Affero General Public License for more details.
+#    This program is distributed in the hope that it
+#    will be useful, but WITHOUT ANY WARRANTY;
+#    without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#    See the GNU Affero General Public License for
+#    more details.
 #
-#    You should have received a copy of the GNU Affero General Public License
-#    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#    You should have received a copy of the
+#    GNU Affero General Public License
+#    along with this program.
+#    If not, see <https://www.gnu.org/licenses/>.
 
-_bin="$( \
+_bin="$(
   dirname \
-    "$( \
-      command \
-        -v \
-	  "env")")"
+    "$(command \
+         -v \
+         "env")")"
 _lib="${_bin}/../lib"
 source \
   "${_lib}/libcrash-bash/crash-bash"
 source \
   "${_lib}/libevm/libevm"
+
+# Show help usage, with an exit status.
+# $1: exit status number.
+_usage() {
+  local \
+    _exit_code="${1}" \
+    _usage_text
+  IFS='' \
+    read \
+      -r \
+      -d '' \
+      _usage_text << \
+        ENDUSAGETEXT || true
+
+Determines whether the LibEVM library is correctly setup.
+
+Usage:
+  ${app_name}
+    [options]
+
+
+  options:
+
+     -c,
+     --color
+
+        Colors.
+
+     -h
+     --help
+
+        This message.
+
+     -v
+     --verbose
+
+        Enable verbose output.
+
+ENDUSAGETEXT
+  _printf \
+    '%s\n' \
+    "${_usage_text}"
+  exit \
+    "${_exit_code}"
+}
+
+getopts_opts="$(
+  printf \
+    "%s" \
+    "$(_crash_bash_getopts_params_get)")"
+while \
+  getopts \
+    "${getopts_opts}" \
+    arg; do
+  _crash_bash_getopts_case
+  case \
+    "${arg}" in
+    -)
+      case \
+        "${OPTARG}" in
+        *)
+          _arg="${arg%=*}"
+          if [[ " $(_crash_bash_words_params_get) " != *" ${_arg} "* ]]; then
+            _msg=(
+              "Invalid argument '${OPTARG}'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              0
+            _set_overrides
+            _usage \
+              1
+          fi ;;
+      esac ;;
+    *)
+      if [[ " ${getopts_opts} " != *"${arg}"* ]]; then
+        _msg=(
+          "Invalid argument '${arg}'."
+        )
+        _msg_error \
+          "${_msg[*]}" \
+          0
+        _usage \
+          1
+      fi ;;
+  esac
+done
+shift \
+  $((
+    OPTIND - 1 ))
 
 _libevm_requirements
