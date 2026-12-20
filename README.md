@@ -23,13 +23,10 @@
 
 <div
    align="center">
-  <a
-     href="https://github.com/themartiancompany/libevm">
-    <img
-       src="https://raw.githubusercontent.com/themartiancompany/libevm-data/dc70ed554eac6b9d5f0f7cff91b323c137dc1d72/libevm.png"
-       width="500"
-    />
-  </a>
+  <img
+     src="https://libevm.data.humaninstrumentalityproject.org/libevm.png"
+     width="500"
+  />
 </div>
 
 A Bash and JavaScript library providing useful functions
@@ -38,25 +35,25 @@ blockchain networks.
 
 The library depends on
 [Crash Bash](
-  https://github.com/themartiancompany/crash-bash),
+  https://crash-bash.humaninstrumentalityproject.org),
 [EVM Chains Info](
-  https://github.com/themartiancompany/evm-chains-info),
+  https://evm-chains-info.humaninstrumentalityproject.org),
 [EVM Chains Explorers](
-  https://github.com/themartiancompany/evm-chains-explorers),
+  https://evm-chains-explorer.humaninstrumentalityproject.org),
 the
 [EVM Contracts Tools](
-  https://github.com/themartiancompany/evm-contract-tools)
+  https://evm-contracts-tools.humaninstrumentalityproject.org)
 and it is supposed to be used with
 [EVM Wallet](
-  https://github.com/themartiancompany/evm-wallet)
+  https://evm-wallet.humaninstrumentalityproject.org)
 and
 [Solidity Compiler](
-  https://github.com/themartiancompany/solidity-compiler).
+  https://solidity-compiler.humaninstrumentalityproject.org).
 
 The build reference tool for applications using the library
 is
 [EVM Make](
-  https://github.com/themartiancompany/evm-make).
+  https://evm-make.humaninstrumentalityproject.org).
 
 Together with the aforementioned applications
 as well as others, libEVM makes up the EVM Toolchain.
@@ -66,22 +63,25 @@ EVM stands for *Ethereum Virtual Machine*.
 Significant applications developed using the library are
 the
 [Ethereum Virtual Machine File System](
-  https://github.com/themartiancompany/evmfs)
+  https://evmfs.humaninstrumentalityproject.org)
 (EVMFS), the
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 uncensorable Life and DogeOS user repository
 and application store and its reference
 [pub](
-  https://github.com/themartiancompany/pub)
+  https://pub.humaninstrumentalityproject.org)
 publishing tool and source retrieval tool
 [aspe](
-  https://github.com/themartiancompany/aspe),
+  https://aspe.humaninstrumentalityproject.org),
 the
 [EVM OpenPGP Key Server](
-  https://github.com/themartiancompany/evm-openpgp-keyserver),
+  https://evm-openpgp-keyserver.humaninstrumentalityproject.org),
 the uncensorable, undeletable, distributed, network-neutral,
-decentralized Twitter (whose sources are entirely hosted on
+decentralized
+[Twitter](
+  https://github.com/themartiancompany/twitter)
+(whose sources are entirely hosted on
 the EVMFS) and many others currently in development.
 
 LibEVM is a core component of the
@@ -115,18 +115,45 @@ const
       "../libevm/libevm-js");
 ```
 
-While one could say documentation work is never really
-complete for a program or library in active development,
-a short manual can be consulted upon installation typing
+Full documentation in HTML format is made available on
+[`libevm.docs.humaninstrumentalityproject.org`](
+  https://libevm.docs.humaninstrumentalityproject.org).
+
+A mirror of the documentation submodule source code is
+on The Martian Company's Github namespace on
+[`themartiancompany/libevm-docs`](
+  https://github.com/themartiancompany/libevm-docs).
+
+A mirror of the documentation in HTML format is on its
+[Github Pages](
+  https://themartiancompany.github.io/libevm-docs).
+
+You are actively recommended to look at existing programs
+depending on the library to speed up the library usage
+understanding.
+
+### Manuals
+
+A small library usage primer is made available a as
+manual page and can be consulted with
 
 ```bash
 man \
   libevm
 ```
 
-It's currently suggested to look at existing programs
-depending on the library to speed up the library usage
-understanding.
+The manuals are published in HTML format on
+[`libevm.man.humaninstrumentalityproject.org`](
+  https://libevm.man.humaninstrumentalityproject.org).
+
+A mirror of the manuals' source code is on
+[`themartiancompany/libevm-man`](
+  https://github.com/themartiancompany/libevm-man).
+
+A mirror for the HTML build is on its
+[Github pages](
+  https://themaritancompany.github.io/libevm-man).
+
 
 ## Installation
 
@@ -141,12 +168,12 @@ make \
 LibEVM has officially published on the
 the uncensorable
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 user repository and application store as
 `libevm`.
 The source code is published on the
 [Ethereum Virtual Machine File System](
-  https://github.com/themartiancompany/evmfs)
+  https://evmfs.humaninstrumentalityproject.org)
 so it can't possibly be taken down.
 
 To install it from there just type
@@ -166,7 +193,7 @@ A censorable binary build for the GNU and Android bases of
 Life and DogeOS, also compatible with the Arch Linux distribution
 and the Termux pacman-based environment can be found on the
 [Fur](
-  https://github.com/themartiancompany/fur)
+  https://fur.humaninstrumentalityproject.org)
 and it can be installed by typing
 
 ```bash
@@ -177,7 +204,7 @@ fur \
 Direct links to the binary package can be directly accessed
 through
 [Github](
-https://github.com/themartiancompany/fur/tree/libevm)
+  https://github.com/themartiancompany/fur/tree/libevm)
 web interface.
 
 Be aware, differently than the Ur and EVMFS
@@ -189,3 +216,6 @@ are inherently unstable and censorable.
 
 The libEVM library is released by Pellegrino Prevete
 under the terms of the GNU Affero General Public License version 3.0
+
+- [Authors](
+    AUTHORS.rst).
