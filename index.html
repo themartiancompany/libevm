@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Ethereum Virtual Machine library (libevm)</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <meta
+    property="og:type"
+    content="article"
+  />
+  <meta
+    name="twitter:card"
+    content="summary_large_image"
+  />
+  <meta
+     property="og:title"
+     content="Ethereum Virtual Machine library (libevm)"
+  />
+  <meta
+   property="og:description"
+   content="A Bash and JavaScript library providing useful functions to write native applications interacting with EVM-compatible blockchain networks."
+   />
+  <meta
+    property="og:url"
+    content="https://libevm.humaninstrumentalityproject.org"
+  />
+  <meta
+    property="og:image"
+    content="https://libevm.data.humaninstrumentalityproject.org/libevm.png"
+  />
+  <meta
+    property="og:image:width"
+    content="1200"
+  />
+  <meta
+    property="og:image:height"
+    content="630"
+  />
+  <meta
+    property="og:author"
+    content="Pellegrino Prevete"
+  />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html {
+        background-color: #121212;
+        color: #e0e0e0;
+      }
+      body {
+        background-color: #121212;
+        color: #e0e0e0;
+      }
+      a {
+        color: #8ab4f8;
+      }
+      a:visited {
+        color: #c58af9;
+      }
+      pre, code {
+        background-color: #1e1e1e;
+        color: #f8f8f2;
+      }
+      blockquote {
+        color: #a0a0a0;
+        border-left-color: #444;
+      }
+      hr {
+        border-color: #444;
+      }
+    }
+  </style>
+  <link
+    rel="icon"
+    type="image/x-icon"
+    href="https://libevm.data.humaninstrumentalityproject.org/favicon.ico"
+  >
+  <link
+    rel="icon"
+    type="image/png"
+    href="https://libevm.data.humaninstrumentalityproject.org/icon-192.png"
+  >
+</head>
+<body>
+<h1 id="ethereum-virtual-machine-evm-library-libevm">Ethereum Virtual
+Machine (EVM) Library (<code>libevm</code>)</h1>
+<div data-align="center">
+<p><img
+     src="https://libevm.data.humaninstrumentalityproject.org/libevm.png"
+     width="500"
+  /></p>
+</div>
+<p>A Bash and JavaScript library providing useful functions to write
+native applications interacting with EVM-compatible blockchain
+networks.</p>
+<p>The library depends on <a
+href="https://crash-bash.humaninstrumentalityproject.org">Crash
+Bash</a>, <a
+href="https://evm-chains-info.humaninstrumentalityproject.org">EVM
+Chains Info</a>, <a
+href="https://evm-chains-explorer.humaninstrumentalityproject.org">EVM
+Chains Explorers</a>, the <a
+href="https://evm-contracts-tools.humaninstrumentalityproject.org">EVM
+Contracts Tools</a> and it is supposed to be used with <a
+href="https://evm-wallet.humaninstrumentalityproject.org">EVM Wallet</a>
+and <a
+href="https://solidity-compiler.humaninstrumentalityproject.org">Solidity
+Compiler</a>.</p>
+<p>The build reference tool for applications using the library is <a
+href="https://evm-make.humaninstrumentalityproject.org">EVM
+Make</a>.</p>
+<p>Together with the aforementioned applications as well as others,
+libEVM makes up the EVM Toolchain.</p>
+<p>EVM stands for <em>Ethereum Virtual Machine</em>.</p>
+<p>Significant applications developed using the library are the <a
+href="https://evmfs.humaninstrumentalityproject.org">Ethereum Virtual
+Machine File System</a> (EVMFS), the <a
+href="https://ur.humaninstrumentalityproject.org">Ur</a> uncensorable
+Life and DogeOS user repository and application store and its reference
+<a href="https://pub.humaninstrumentalityproject.org">pub</a> publishing
+tool and source retrieval tool <a
+href="https://aspe.humaninstrumentalityproject.org">aspe</a>, the <a
+href="https://evm-openpgp-keyserver.humaninstrumentalityproject.org">EVM
+OpenPGP Key Server</a>, the uncensorable, undeletable, distributed,
+network-neutral, decentralized <a
+href="https://github.com/themartiancompany/twitter">Twitter</a> (whose
+sources are entirely hosted on the EVMFS) and many others currently in
+development.</p>
+<p>LibEVM is a core component of the <a
+href="http://www.humaninstrumentalityproject.org">Human Instrumentality
+Project</a> (HIP).</p>
+<h2 id="documentation">Documentation</h2>
+<p>You can immediately start using this library into your Bash program
+by pasting the following at its beginning:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">_bin</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dirname</span> <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$(</span><span class="bu">command</span> <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">-v</span> <span class="dt">\</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>         <span class="st">&quot;env&quot;</span><span class="va">)</span><span class="st">&quot;</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">_lib</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${_bin}</span><span class="st">/../lib&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> <span class="dt">\</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="va">${_lib}</span><span class="st">/libevm/libevm&quot;</span></span></code></pre></div>
+<p>For a Javascript program or library you can use a similarly styled
+import:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  _libevm_module <span class="op">=</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="im">import</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;../libevm/libevm-js&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>Full documentation in HTML format is made available on <a
+href="https://libevm.docs.humaninstrumentalityproject.org"><code>libevm.docs.humaninstrumentalityproject.org</code></a>.</p>
+<p>A mirror of the documentation submodule source code is on The Martian
+Company’s Github namespace on <a
+href="https://github.com/themartiancompany/libevm-docs"><code>themartiancompany/libevm-docs</code></a>.</p>
+<p>A mirror of the documentation in HTML format is on its <a
+href="https://themartiancompany.github.io/libevm-docs">Github
+Pages</a>.</p>
+<p>You are actively recommended to look at existing programs depending
+on the library to speed up the library usage understanding.</p>
+<h3 id="manuals">Manuals</h3>
+<p>A small library usage primer is made available a as manual page and
+can be consulted with</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">man</span> <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  libevm</span></code></pre></div>
+<p>The manuals are published in HTML format on <a
+href="https://libevm.man.humaninstrumentalityproject.org"><code>libevm.man.humaninstrumentalityproject.org</code></a>.</p>
+<p>A mirror of the manuals’ source code is on <a
+href="https://github.com/themartiancompany/libevm-man"><code>themartiancompany/libevm-man</code></a>.</p>
+<p>A mirror for the HTML build is on its <a
+href="https://themaritancompany.github.io/libevm-man">Github
+pages</a>.</p>
+<h2 id="installation">Installation</h2>
+<p>The library in this source repo can be installed from source using
+GNU Make.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  install</span></code></pre></div>
+<p>LibEVM has officially published on the the uncensorable <a
+href="https://ur.humaninstrumentalityproject.org">Ur</a> user repository
+and application store as <code>libevm</code>. The source code is
+published on the <a
+href="https://evmfs.humaninstrumentalityproject.org">Ethereum Virtual
+Machine File System</a> so it can’t possibly be taken down.</p>
+<p>To install it from there just type</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ur</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  libevm</span></code></pre></div>
+<p>A censorable HTTP Github mirror of the recipe published there,
+containing a full list of the software dependencies needed to run the
+tools is hosted on <a
+href="https://github.com/themartiancompany/libevm-ur">libevm-ur</a>.</p>
+<p>A censorable binary build for the GNU and Android bases of Life and
+DogeOS, also compatible with the Arch Linux distribution and the Termux
+pacman-based environment can be found on the <a
+href="https://fur.humaninstrumentalityproject.org">Fur</a> and it can be
+installed by typing</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">fur</span> <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  libevm</span></code></pre></div>
+<p>Direct links to the binary package can be directly accessed through
+<a
+href="https://github.com/themartiancompany/fur/tree/libevm">Github</a>
+web interface.</p>
+<p>Be aware, differently than the Ur and EVMFS sources, these mirrors
+could go offline any time as Github and more in general all HTTP
+resources are inherently unstable and censorable.</p>
+<h2 id="license">License</h2>
+<p>The libEVM library is released by Pellegrino Prevete under the terms
+of the GNU Affero General Public License version 3.0</p>
+<ul>
+<li><a href="AUTHORS.html">Authors</a>.</li>
+</ul>
+</body>
+</html>
